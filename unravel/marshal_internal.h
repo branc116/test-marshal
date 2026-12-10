@@ -1,6 +1,5 @@
 
 #define MARSHAL_MINIMUM_MEMBER_SIZE 4
-#include <stddef.h>
 
 extern void marshal_generated_conversion(uint8 *read, uint8 *write, uint8 types, size_t vector);
 extern void marshal_generated_conversion_read(uint8 *read, uint8 *write, uint8 types, size_t vector);

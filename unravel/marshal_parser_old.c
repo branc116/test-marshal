@@ -4,7 +4,6 @@
 #define MARSHAL_INTERNAL
 #include "marshal.h"
 
-#define DEPRECATED
 #ifdef DEPRECATED
 
 extern char *marshal_code_gen_type_strings[];
@@ -428,7 +427,6 @@ char *marshal_parser_member(char *text, MarshalParserMember *member, MarshalPars
 	member->default_value = NULL; 
 	member->id = NULL;
 	member->included = MARSHAL_PMI_INCLUDE;
-  asm("int3");
 	while(*text != '\0' && *text != '}')
 	{
 		if(*text >= 'a' && *text <= 'z' || *text >= 'A' && *text <= 'Z')
@@ -1247,7 +1245,7 @@ boolean marshal_parser_allocate(MarshalParseBuffers *buffers, char *string, size
 
 
 
-extern MarshalHandleHeader *marshal_parser_from_c_code(char *string, size_t expected_data_size, boolean memory_layout)
+MarshalHandleHeader *marshal_parser_from_c_code(char *string, size_t expected_data_size, boolean memory_layout)
 {
 	MarshalParseBuffers buffers;
 	MarshalParserMember member;

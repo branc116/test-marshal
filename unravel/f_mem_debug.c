@@ -3,6 +3,7 @@
 #include <string.h>
 #define F_MEMORY_INTERNAL
 #define F_NO_MEMORY_DEBUG
+#include "forge_memory_debugger.h"
 
 extern void f_debug_mem_print(unsigned int min_allocs);
 

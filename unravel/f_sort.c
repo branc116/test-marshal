@@ -190,7 +190,7 @@ FStringSortResult f_sort_strings(char *a, char *b)
 }
 
 
-static boolean compate_func(uint big, uint small, void *user)
+boolean compate_func(uint big, uint small, void *user)
 {
 	float *array;
 	array = user;

@@ -813,7 +813,7 @@ boolean marshal_parser(char *text, MarshalParseBuffers *buffers)
 			i = m - member_buffer;
 			while(m > member_buffer && m->completed)
 				m--;
-			m->member_count = member_count - 1;
+			m->member_count = i - (m - member_buffer);
 			m->completed = TRUE;
 			if(m->member_count == 0)
 			{

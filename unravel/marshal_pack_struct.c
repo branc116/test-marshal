@@ -959,3 +959,136 @@ size_t marshal_member_validate(uint8 *data, size_t size, boolean silent)
 
 
 
+void marshal_struct_member_test()
+{
+	uint8 test_buffer[1024];
+	uint32 type_in, type_out;
+	uint indirection_in, indirection_out;
+	uint32 vector_in, vector_out;
+	char *name_in,*name_out;	
+	uint32 unit_in, unit_out;
+	void *default_value_in, *default_value_out;
+	char *comment_in, *comment_out;
+	size_t size_of_out;
+	size_t size, expected_size, alignment;
+	uint i, j, seed = 0;
+
+	for(i = 0; i < 1000; i++)
+	{
+		if(marshal_code_gen_randf(seed++) < 0.75)
+			indirection_in = 0;
+		else
+			indirection_in = 1 + marshal_code_gen_randi(seed++) % 3;
+
+
+		if(marshal_code_gen_randf(seed++) < 0.5)
+			type_in = marshal_code_gen_randi(seed++) % MARSHAL_TYPE_END_OF_KNOWN;
+		else
+			type_in = MARSHAL_TYPE_CUSTOM_ID_START + (marshal_code_gen_randi(seed++) % 200);
+
+		if(type_in >= MARSHAL_TYPE_CUSTOM_ID_START && (type_in & 2) == 0 && indirection_in == 0)
+			indirection_in = 1;
+
+		if(marshal_code_gen_randf(seed++) < 0.5)
+			vector_in = 1;
+		else
+			vector_in = 1 + (marshal_code_gen_randi(seed++) % 20);
+
+		name_in = "Hello";
+
+		if(marshal_code_gen_randf(seed++) < 0.5)
+			unit_in = marshal_code_gen_randi(seed++) & 0xFF;
+		else
+			unit_in = marshal_code_gen_randi(seed++);
+
+		default_value_in = NULL;
+
+		if(marshal_code_gen_randf(seed++) < 0.5)
+			comment_in = "My comment";
+		else
+			comment_in = NULL;
+
+		expected_size = marshal_member_pack_sizeof(type_in, vector_in, name_in, unit_in, NULL, default_value_in, comment_in);
+		if(expected_size > 1024)
+			printf("MARSHAL Error: uses more space than available.\n");
+		size = marshal_member_pack(test_buffer, type_in, vector_in, name_in, unit_in, NULL, default_value_in, comment_in);
+		if(expected_size != size)
+			printf("MARSHAL Error: packed size and size_of size do not match.\n");
+
+		size = marshal_member_validate(test_buffer, expected_size, FALSE);
+		if(size == 0)
+			break;
+		size = marshal_member_unpack(test_buffer, &type_out, &vector_out, &name_out, &unit_out, NULL, &default_value_out, &comment_out);
+		if(expected_size != size)
+			printf("MARSHAL Error: unpacked size and size_of size do not match.\n");	
+		if(type_in != type_out ||
+			vector_in != vector_out ||
+			unit_in != unit_out)
+		{
+			printf("MARSHAL Error: input and output_doesnt match.\n");
+		}
+		for(j = 0; name_in[j] != '\0' && name_in[j] == name_out[j]; j++);
+		if(name_in[j] != name_out[j])
+			printf("MARSHAL Error: names do not match.\n");
+
+		if((comment_in == NULL) != (comment_out == NULL))
+			printf("MARSHAL Error: comments do not match.\n");
+		if(comment_in != NULL)
+		{
+			for(j = 0; comment_in[j] != '\0' && comment_in[j] == comment_out[j]; j++);
+			if(comment_in[j] != comment_out[j])
+				printf("MARSHAL Error: comments do not match.\n");
+		}		
+	}
+	i += 0;
+
+	/*
+	{
+		float f;
+		uint32 u, *p;
+		union{
+			float f;
+			uint32 u;
+		}types;
+		f = 3.14;
+		u = *(uint32 *)&f; // BAD illegal!
+
+		memcpy(&u, &f, sizeof(uint32)); // ~ Legal!
+
+		p = malloc(sizeof(uint32));	
+		memcpy(p, &f, sizeof(uint32));
+		u = *p; // NOT Legal!
+
+
+		types.f = 3.14; // Legal!
+		u = types.u;
+
+		types.f = 3.14;
+		p = &types.u;
+		u = *p; // NOT Legal!
+	
+	
+	
+		float f;
+		uint *p;
+		p = &f;
+		*p = 42;
+		f = 3.14;
+
+		return 42; // *p;
+
+	
+	
+	
+	
+	
+	
+	}*/
+
+	
+
+
+}
+
+
+
